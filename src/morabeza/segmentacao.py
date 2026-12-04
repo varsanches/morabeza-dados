@@ -97,11 +97,26 @@ def pca_2d(rfm: pd.DataFrame) -> tuple[pd.DataFrame, list[float]]:
     """Coordenadas dos clientes nas 2 primeiras componentes principais e a variância explicada de cada uma."""
     # EXTENSÃO: transforma com o pré-processador, aplica PCA(n_components=2, random_state=SEMENTE)
     #           e devolve (DataFrame com colunas pc1 e pc2, lista com a variância explicada arredondada a 3 casas).
-    raise NotImplementedError("Extensão por fazer")
-
+    X = criar_preprocessador().fit_transform(rfm)
+    pca = PCA(n_components=2, random_state=SEMENTE)
+    coords = pd.DataFrame(pca.fit_transform(X), index=rfm.index, columns=["pc1", "pc2"])
+    return coords, [round(float(v), 3) for v in pca.explained_variance_ratio_]
 
 def grafico_segmentos(coords: pd.DataFrame, segmentos: pd.Series, caminho: str) -> None:
     """Gráfico de dispersão dos clientes nas duas componentes, com uma cor por segmento, gravado em PNG."""
     # EXTENSÃO: com matplotlib, um scatter por segmento (pc1 no eixo x, pc2 no eixo y),
     #           legenda, títulos dos eixos, e fig.savefig(caminho). Usa matplotlib.use("Agg") para gravar sem abrir janela.
-    raise NotImplementedError("Extensão por fazer")
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(figsize=(7, 5))
+    for seg in sorted(segmentos.unique()):
+        pontos = coords[segmentos == seg]
+        ax.scatter(pontos["pc1"], pontos["pc2"], label=f"Segmento {seg}", s=25, alpha=0.7)
+    ax.set_xlabel("Componente principal 1")
+    ax.set_ylabel("Componente principal 2")
+    ax.set_title("Clientes da Morabeza por segmento")
+    ax.legend()
+    fig.savefig(caminho, dpi=120, bbox_inches="tight")
+    plt.close(fig)
