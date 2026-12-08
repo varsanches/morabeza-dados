@@ -125,7 +125,10 @@ def ajustar_floresta(X: pd.DataFrame, y: pd.Series) -> tuple[Pipeline, dict]:
     # EXTENSÃO: grelha = {"modelo__max_depth": [3, 5, None], "modelo__min_samples_leaf": [1, 3, 10]}
     #           procura = GridSearchCV(criar_modelo("floresta"), grelha, cv=..., scoring="roc_auc").fit(X, y)
     #           (usa o mesmo StratifiedKFold da validacao_cruzada). Devolve (procura.best_estimator_, procura.best_params_).
-    raise NotImplementedError("Extensão por fazer")
+    grelha = {"modelo__max_depth": [3, 5, None], "modelo__min_samples_leaf": [1, 3, 10]}
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEMENTE)
+    procura = GridSearchCV(criar_modelo("floresta"), grelha, cv=cv, scoring="roc_auc").fit(X, y)
+    return procura.best_estimator_, procura.best_params_
 
 
 # AVALIAR: que modelo escolher para a equipa comercial?
